@@ -17,7 +17,10 @@ final class HubModel {
     /// The last 30 days, oldest first.
     private(set) var days: [DayTime] = []
 
-    private var appPurposeOverrides: [String: String] = UserDefaults.standard.dictionary(forKey: "app_purpose_overrides") as? [String: String] ?? [:]
+    /// Shows made-up data and touches nothing real: set `ALIGNMENT_HUB_DEMO=1`.
+    static let isDemo = ProcessInfo.processInfo.environment["ALIGNMENT_HUB_DEMO"] == "1"
+
+    private var appPurposeOverrides: [String: String] = isDemo ? [:] : UserDefaults.standard.dictionary(forKey: "app_purpose_overrides") as? [String: String] ?? [:]
 
     // Calendar
     private(set) var week: DateInterval
@@ -45,13 +48,13 @@ final class HubModel {
     private(set) var opensAtLogin = SMAppService.mainApp.status == .enabled
 
     // Fitbit
-    private(set) var isFitbitConnected = GoogleHealth.loadAccount()?.refreshToken != nil
+    private(set) var isFitbitConnected = !isDemo && GoogleHealth.loadAccount()?.refreshToken != nil
     private(set) var isConnectingFitbit = false
     private(set) var lastFitbit: Date?
     private(set) var fitbitProblem: String?
 
     // Private Press
-    private(set) var isPressConnected = PrivatePress.loadConnection() != nil
+    private(set) var isPressConnected = !isDemo && PrivatePress.loadConnection() != nil
     private(set) var isSendingPress = false
     private(set) var lastPress: Date?
     private(set) var pressProblem: String?
@@ -69,6 +72,10 @@ final class HubModel {
 
     init() {
         week = Calendar.current.dateInterval(of: .weekOfYear, for: Date()) ?? DateKey.dayInterval(for: Date())
+        if Self.isDemo {
+            startDemo()
+            return
+        }
         do {
             let store = try HubStore()
             self.store = store
@@ -96,10 +103,29 @@ final class HubModel {
         }
     }
 
+    /// A fresh store of sample data in a temporary folder, with no collecting, sync or calendar.
+    private func startDemo() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Alignment Hub demo", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        do {
+            let store = try HubStore(directory: folder)
+            try HubDemo.seed(store)
+            Report.copiedNames = HubDemo.phoneNames
+            self.store = store
+        } catch {
+            collectProblem = error.localizedDescription
+        }
+        refresh()
+        // A weekday shows more of the sample.
+        var day = Date()
+        while Calendar.current.isDateInWeekend(day) { day = Calendar.current.date(byAdding: .day, value: -1, to: day) ?? day }
+        pickDay(day)
+    }
+
     // MARK: - Loading
 
     func collect() async {
-        guard let store, !isCollecting else { return }
+        guard let store, !isCollecting, !Self.isDemo else { return }
         isCollecting = true
         defer { isCollecting = false }
         hasAccess = Collector().hasAccess
@@ -139,7 +165,7 @@ final class HubModel {
         fitbitProblem = isFitbitConnected ? store.value(.fitbitProblem) : nil
         lastPress = store.date(.lastPress)
         lastServerCopy = store.date(.lastSnapshot)
-        serverCopyProblem = ServerCopy.destination == nil ? nil : store.value(.snapshotProblem)
+        serverCopyProblem = serverCopyDestination == nil ? nil : store.value(.snapshotProblem)
         pressProblem = isPressConnected ? store.value(.pressProblem) : nil
         historySince = store.firstSession()
 
@@ -163,6 +189,8 @@ final class HubModel {
         loadWeek()
     }
 
+    var serverCopyDestination: String? { Self.isDemo ? nil : ServerCopy.destination }
+
     // MARK: - Time
 
     func purpose(_ app: String) -> ActivityPurpose {
@@ -179,7 +207,7 @@ final class HubModel {
 
     func setPurpose(_ purpose: ActivityPurpose?, for app: String) {
         appPurposeOverrides[app] = purpose?.rawValue
-        UserDefaults.standard.set(appPurposeOverrides, forKey: "app_purpose_overrides")
+        if !Self.isDemo { UserDefaults.standard.set(appPurposeOverrides, forKey: "app_purpose_overrides") }
     }
 
     var day: Date { pickedDay ?? Calendar.current.startOfDay(for: Date()) }
@@ -215,6 +243,7 @@ final class HubModel {
     private func loadWeek() { weekEvents = (try? store?.events(in: week)) ?? [] }
 
     func connectCalendar() async {
+        guard !Self.isDemo else { message = "Not in the demo."; return }
         guard let calendar else { return }
         // macOS only asks once; after that it's a switch in System Settings.
         if EKEventStore.authorizationStatus(for: .event) == .notDetermined {
@@ -322,6 +351,7 @@ final class HubModel {
     }
 
     func copyPairingKey() {
+        guard !Self.isDemo else { message = "Not in the demo."; return }
         guard let key = try? SyncServer.key() else { return }
         // Universal Clipboard needs it shared; keep it out of clipboard histories.
         let item = NSPasteboardItem()
@@ -332,6 +362,7 @@ final class HubModel {
     }
 
     func resetPairingKey() {
+        guard !Self.isDemo else { message = "Not in the demo."; return }
         do {
             try server?.start(key: SyncServer.key(reset: true))
             syncProblem = nil
@@ -343,6 +374,7 @@ final class HubModel {
     /// Uses the Google Cloud client bundled at build time, or asks for its
     /// credentials file, signs in through the browser, then reads Fitbit's history.
     func connectFitbit() async {
+        guard !Self.isDemo else { message = "Not in the demo."; return }
         var file = Bundle.main.url(forResource: "google-client", withExtension: "json")
         if file == nil {
             let panel = NSOpenPanel()
@@ -378,6 +410,7 @@ final class HubModel {
 
     /// Takes the code copied from Private Press's Settings, then sends today's summary.
     func connectPress() async {
+        guard !Self.isDemo else { message = "Not in the demo."; return }
         do {
             let code = NSPasteboard.general.string(forType: .string) ?? ""
             guard code.contains("ppc_") else {
@@ -416,6 +449,7 @@ final class HubModel {
     }
 
     func setOpensAtLogin(_ on: Bool) {
+        guard !Self.isDemo else { message = "Not in the demo."; return }
         try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
         opensAtLogin = SMAppService.mainApp.status == .enabled
     }

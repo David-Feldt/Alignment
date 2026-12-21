@@ -209,7 +209,7 @@ struct SettingsPage: View {
                         copied = "claude"
                     }
                 )
-                if let destination = ServerCopy.destination {
+                if let destination = model.serverCopyDestination {
                     Rule()
                     ConnectionRow(
                         icon: "server.rack", title: "Server copy",
