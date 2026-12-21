@@ -9,3 +9,11 @@ xcuserdata/
 Mac/google-client.json
 # Your own identifier and signing team. See App/Config.xcconfig.
 App/Local.xcconfig
+# Other secrets and signing files, never committed.
+.env
+.env.*
+client_secret*.json
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
