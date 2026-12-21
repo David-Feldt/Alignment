@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AlignmentID</key>
+	<string>$(ALIGNMENT_ID)</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(ALIGNMENT_ID).hubsync</string>
+	</array>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_alignment-hub._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Alignment sends your goals, calendar and Health data to Alignment Hub on your Mac.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+</dict>
+</plist>

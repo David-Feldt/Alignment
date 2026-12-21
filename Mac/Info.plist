@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AlignmentID</key>
+	<string>$(ALIGNMENT_ID)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(ALIGNMENT_ID).hub</string>
+	<key>CFBundleName</key>
+	<string>Alignment Hub</string>
+	<key>CFBundleExecutable</key>
+	<string>AlignmentHub</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<false/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Alignment Hub shows your week, adds blocks for your goals, and measures them against your calendar.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Alignment Hub receives goals, calendar and Health data from your iPhone over your local network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_alignment-hub._tcp</string>
+	</array>
+</dict>
+</plist>

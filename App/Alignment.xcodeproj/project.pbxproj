@@ -1,0 +1,542 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1000000000000000000B1 /* AlignmentKit in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000C1 /* AlignmentKit */; };
+		A1000000000000000000B2 /* AlignmentMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1000000000000000000D4 /* AlignmentMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A100000000000000000201 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A100000000000000000151 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A100000000000000000111;
+			remoteInfo = Alignment;
+		};
+		A100000000000000000202 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A100000000000000000151 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A100000000000000000311;
+			remoteInfo = AlignmentMonitor;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A100000000000000000301 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1000000000000000000B2 /* AlignmentMonitor.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A1000000000000000000D1 /* Alignment.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Alignment.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000D2 /* Alignment.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Alignment.entitlements; sourceTree = "<group>"; };
+		A1000000000000000000D3 /* AlignmentUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlignmentUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000D4 /* AlignmentMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AlignmentMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000000000000000000D5 /* AlignmentMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AlignmentMonitor.entitlements; sourceTree = "<group>"; };
+		A1000000000000000000D6 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A1000000000000000000E4 /* Exceptions for "AlignmentMonitor" folder in "AlignmentMonitor" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A100000000000000000311 /* AlignmentMonitor */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A1000000000000000000E1 /* Alignment */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Alignment; sourceTree = "<group>"; };
+		A1000000000000000000E2 /* AlignmentUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AlignmentUITests; sourceTree = "<group>"; };
+		A1000000000000000000E3 /* AlignmentMonitor */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A1000000000000000000E4 /* Exceptions for "AlignmentMonitor" folder in "AlignmentMonitor" target */, ); explicitFileTypes = {}; explicitFolders = (); path = AlignmentMonitor; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1000000000000000000F1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000B1 /* AlignmentKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000F3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A100000000000000000101 = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000E1 /* Alignment */,
+				A1000000000000000000E2 /* AlignmentUITests */,
+				A1000000000000000000E3 /* AlignmentMonitor */,
+				A1000000000000000000D6 /* Config.xcconfig */,
+				A1000000000000000000D2 /* Alignment.entitlements */,
+				A1000000000000000000D5 /* AlignmentMonitor.entitlements */,
+				A100000000000000000102 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A100000000000000000102 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000D1 /* Alignment.app */,
+				A1000000000000000000D3 /* AlignmentUITests.xctest */,
+				A1000000000000000000D4 /* AlignmentMonitor.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A100000000000000000111 /* Alignment */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000121 /* Build configuration list for PBXNativeTarget "Alignment" */;
+			buildPhases = (
+				A100000000000000000131 /* Sources */,
+				A1000000000000000000F1 /* Frameworks */,
+				A100000000000000000141 /* Resources */,
+				A100000000000000000301 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A100000000000000000252 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000E1 /* Alignment */,
+			);
+			name = Alignment;
+			packageProductDependencies = (
+				A1000000000000000000C1 /* AlignmentKit */,
+			);
+			productName = Alignment;
+			productReference = A1000000000000000000D1 /* Alignment.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A100000000000000000211 /* AlignmentUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000221 /* Build configuration list for PBXNativeTarget "AlignmentUITests" */;
+			buildPhases = (
+				A100000000000000000231 /* Sources */,
+				A1000000000000000000F2 /* Frameworks */,
+				A100000000000000000241 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A100000000000000000251 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000E2 /* AlignmentUITests */,
+			);
+			name = AlignmentUITests;
+			packageProductDependencies = (
+			);
+			productName = AlignmentUITests;
+			productReference = A1000000000000000000D3 /* AlignmentUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A100000000000000000311 /* AlignmentMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000321 /* Build configuration list for PBXNativeTarget "AlignmentMonitor" */;
+			buildPhases = (
+				A100000000000000000331 /* Sources */,
+				A1000000000000000000F3 /* Frameworks */,
+				A100000000000000000341 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000E3 /* AlignmentMonitor */,
+			);
+			name = AlignmentMonitor;
+			packageProductDependencies = (
+			);
+			productName = AlignmentMonitor;
+			productReference = A1000000000000000000D4 /* AlignmentMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A100000000000000000151 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1620;
+				LastUpgradeCheck = 1620;
+				TargetAttributes = {
+					A100000000000000000111 = {
+						CreatedOnToolsVersion = 16.2;
+					};
+					A100000000000000000311 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					A100000000000000000211 = {
+						CreatedOnToolsVersion = 16.2;
+						TestTargetID = A100000000000000000111;
+					};
+				};
+			};
+			buildConfigurationList = A100000000000000000161 /* Build configuration list for PBXProject "Alignment" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A100000000000000000101;
+			packageReferences = (
+				A100000000000000000171 /* XCLocalSwiftPackageReference "../" */,
+			);
+			productRefGroup = A100000000000000000102 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A100000000000000000111 /* Alignment */,
+				A100000000000000000211 /* AlignmentUITests */,
+				A100000000000000000311 /* AlignmentMonitor */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A100000000000000000141 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A100000000000000000241 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A100000000000000000341 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A100000000000000000131 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A100000000000000000231 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A100000000000000000331 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A100000000000000000251 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A100000000000000000111 /* Alignment */;
+			targetProxy = A100000000000000000201 /* PBXContainerItemProxy */;
+		};
+		A100000000000000000252 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A100000000000000000311 /* AlignmentMonitor */;
+			targetProxy = A100000000000000000202 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A100000000000000000181 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1000000000000000000D6 /* Config.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A100000000000000000182 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1000000000000000000D6 /* Config.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A100000000000000000191 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Alignment.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Alignment-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Alignment;
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Alignment reads your day's events to analyze it, and writes suggested plan blocks back to your calendar.";
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "Alignment reads your day's events to analyze it, and writes suggested plan blocks back to your calendar.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Alignment reads sleep, steps, and heart rate to score your day and plan the next one.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ALIGNMENT_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A100000000000000000192 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Alignment.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Alignment-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Alignment;
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Alignment reads your day's events to analyze it, and writes suggested plan blocks back to your calendar.";
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "Alignment reads your day's events to analyze it, and writes suggested plan blocks back to your calendar.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Alignment reads sleep, steps, and heart rate to score your day and plan the next one.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ALIGNMENT_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A100000000000000000261 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ALIGNMENT_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Alignment;
+			};
+			name = Debug;
+		};
+		A100000000000000000262 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ALIGNMENT_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Alignment;
+			};
+			name = Release;
+		};
+		A100000000000000000361 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AlignmentMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AlignmentMonitor/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AlignmentMonitor;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ALIGNMENT_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A100000000000000000362 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AlignmentMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AlignmentMonitor/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AlignmentMonitor;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ALIGNMENT_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A100000000000000000161 /* Build configuration list for PBXProject "Alignment" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000181 /* Debug */,
+				A100000000000000000182 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A100000000000000000121 /* Build configuration list for PBXNativeTarget "Alignment" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000191 /* Debug */,
+				A100000000000000000192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A100000000000000000221 /* Build configuration list for PBXNativeTarget "AlignmentUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000261 /* Debug */,
+				A100000000000000000262 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A100000000000000000321 /* Build configuration list for PBXNativeTarget "AlignmentMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000361 /* Debug */,
+				A100000000000000000362 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A100000000000000000171 /* XCLocalSwiftPackageReference "../" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1000000000000000000C1 /* AlignmentKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AlignmentKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A100000000000000000151 /* Project object */;
+}

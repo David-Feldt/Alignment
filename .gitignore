@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+# Google Cloud OAuth client for Fitbit. Holds a secret; the build bundles it.
+Mac/google-client.json
+# Your own identifier and signing team. See App/Config.xcconfig.
+App/Local.xcconfig

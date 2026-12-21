@@ -1,0 +1,12 @@
+// Who signs the apps, and the identifier everything else is built from.
+// To use your own, create App/Local.xcconfig (ignored by git) with:
+//
+//   ALIGNMENT_ID = com.yourname.alignment
+//   DEVELOPMENT_TEAM = ABCDE12345
+//
+// scripts/build-mac.sh reads the same two files. Changing ALIGNMENT_ID later
+// makes a new app: pairing, sign-ins and Screen Time choices start over.
+ALIGNMENT_ID = com.example.alignment
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"
