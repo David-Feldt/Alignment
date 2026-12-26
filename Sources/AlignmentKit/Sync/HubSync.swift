@@ -29,21 +29,35 @@ public enum HubSync {
 
     /// Called by iOS when it decides to give the app some background time.
     public static func runInBackground() async {
-        guard HubKeychain.load() != nil else { return }
         let storage = StorageService.shared, calendar = CalendarService.shared
         storage.flush()
         storage.initialize()
         calendar.initialize()
         calendar.setDisabledCalendarIds(storage.disabledCalendarIds)
         await HealthService.shared.connect(interactive: false)
+        // Does nothing when unpaired; the widget still wants today's calendar.
         try? await run()
+        await WidgetPublisher.publish(storage: storage, calendar: calendar, health: .shared)
         storage.flush()
     }
 
-    private static func sync(
-        storage: StorageService, calendar: CalendarService, health: HealthService, isConfirming: Bool = false
-    ) async throws {
+    private static func sync(storage: StorageService, calendar: CalendarService, health: HealthService) async throws {
         guard let key = HubKeychain.load() else { return }
+        // Unpaired or re-paired while something was in flight.
+        let isCurrent = { HubKeychain.load() == key }
+        try await HubExchange(
+            storage: storage, key: key, endpoints: HubTransport.endpoints(host: storage.hubHost),
+            makeUpload: { await upload(storage: storage, calendar: calendar, health: health) },
+            isCurrent: isCurrent,
+            didChange: { calendar.setDisabledCalendarIds(storage.disabledCalendarIds) }
+        ).run()
+        guard isCurrent() else { return }
+        WidgetMailbox.save(HubMailbox.url(from: storage.hubMailbox).map { HubMailbox(url: $0, key: key).reader(of: .mac) })
+    }
+
+    private static func upload(
+        storage: StorageService, calendar: CalendarService, health: HealthService
+    ) async -> HubUpload {
         let today = Calendar.current.startOfDay(for: Date())
         func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: today) ?? today }
 
@@ -80,38 +94,14 @@ public enum HubSync {
             }
         }
 
-        let decisions = storage.hubDecisions
-        let reply = try await HubTransport.send(
-            HubUpload(
-                goals: storage.getGoals(), focus: "", calendar: window, health: healthDays,
-                decisions: decisions, applied: storage.hubApplied, userTags: storage.getUserTags(),
-                phone: HubPhone(
-                    calendars: calendar.getCalendars().map { .init(id: $0.id, name: $0.name, isEnabled: $0.isEnabled) },
-                    hasCalendar: calendar.canReadEvents, hasHealth: health.isConnected
-                )
-            ),
-            key: key, to: try HubTransport.endpoint(host: storage.hubHost)
+        return HubUpload(
+            goals: storage.getGoals(), focus: "", calendar: window, health: healthDays,
+            decisions: storage.hubDecisions, applied: storage.hubApplied, userTags: storage.getUserTags(),
+            phone: HubPhone(
+                calendars: calendar.getCalendars().map { .init(id: $0.id, name: $0.name, isEnabled: $0.isEnabled) },
+                hasCalendar: calendar.canReadEvents, hasHealth: health.isConnected
+            )
         )
-        // Unpaired or re-paired while this was in flight.
-        guard HubKeychain.load() == key else { return }
-        if !healthDays.isEmpty { storage.hubHasHealthHistory = true }
-        // Keep an answer given while this was in flight for the next sync.
-        let unsent = storage.hubDecisions.filter { decisions[$0.key] == nil }
-        storage.hubDecisions = unsent
-        storage.hubProposals = reply.proposals.filter { unsent[$0.id] == nil }
-        storage.lastHubSync = Date()
-        if let days = reply.days {
-            // Newest from the Mac, keeping older days it no longer sends.
-            let cutoff = DateKey.string(from: day(-90))
-            storage.hubDays = storage.hubDays.merging(days.map { ($0.day, $0) }) { $1 }.filter { $0.key >= cutoff }
-        }
-
-        // Sync once more so the Mac knows its changes landed. Best effort: if
-        // this fails, the next sync tells it.
-        if storage.apply(reply.changes), !isConfirming {
-            calendar.setDisabledCalendarIds(storage.disabledCalendarIds)
-            try? await sync(storage: storage, calendar: calendar, health: health, isConfirming: true)
-        }
     }
 }
 

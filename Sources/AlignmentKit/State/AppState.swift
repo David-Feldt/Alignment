@@ -156,8 +156,21 @@ public final class AppState {
         history = HistoryService.getHistory(storage)
         Task { await syncHistory() }
         scheduleTagging(around: Date())
+        hasLoaded = true
         // After this returns, since a sync waits for loading to finish.
-        Task { await syncHub() }
+        Task {
+            await syncHub()
+            await publishWidget()
+        }
+    }
+
+    /// Until the first load, there's nothing here to give the widget.
+    private var hasLoaded = false
+
+    /// Called after a sync and on leaving the app, which covers edits made here.
+    public func publishWidget() async {
+        guard hasLoaded else { return }
+        await WidgetPublisher.publish(storage: storage, calendar: calendarService, health: healthService)
     }
 
     public func refreshAll() async {

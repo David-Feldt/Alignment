@@ -17,6 +17,8 @@ public struct HubUpload: Codable, Sendable {
     /// Title key → the goal picked for it by hand, nil for "not a goal".
     public var userTags: [String: String?]
     public var phone: HubPhone?
+    /// Rises with every upload; see `HubSequence`. Missing from older phones.
+    public var sequence: Int?
 
     public init(
         goals: [Goal], focus: String, calendar: HubCalendarWindow?, health: [HubHealthDay], decisions: [String: Bool],
@@ -153,6 +155,13 @@ public struct HubReply: Codable, Sendable {
     public var changes: [HubChange]
     /// Recent days' timing as the Mac sees it. Missing from older Hubs.
     public var days: [HubDayTime]?
+    /// Rises with every reply; see `HubSequence`.
+    public var sequence: Int?
+    /// The `sequence` of the newest upload this takes in.
+    public var acknowledged: Int?
+    public var sentAt: Date?
+    /// Where to leave messages when the Mac can't be reached, if it uses one.
+    public var mailbox: String?
 
     public init(proposals: [HubProposal], changes: [HubChange] = [], days: [HubDayTime]? = nil) {
         self.proposals = proposals
@@ -284,6 +293,15 @@ public struct HubProposal: Codable, Identifiable, Hashable, Sendable {
         self.reason = reason
         self.block = block
         self.goal = goal
+    }
+}
+
+/// Orders one side's messages, which can arrive late by way of the mailbox.
+/// Counted in milliseconds so it keeps rising after a reinstall, and never
+/// goes back even if the clock does.
+public enum HubSequence {
+    public static func next(after last: Int, now: Date = Date()) -> Int {
+        max(last + 1, Int(now.timeIntervalSince1970 * 1000))
     }
 }
 

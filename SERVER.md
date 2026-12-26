@@ -11,6 +11,7 @@ any assistant on your network ──ssh──> alignment-mcp --data … ──�
 ```
 
 - **Nothing else changes.** The phone still syncs with the Mac, and the Mac still collects.
+  For syncing while the Mac is off, see [A mailbox for syncing](#a-mailbox-for-syncing).
 - **It's read-only.** `save_goal`, `delete_goal` and `propose_block` aren't offered.
   Make those changes on the Mac, where the Hub's own MCP server can still write.
 - **It's as fresh as the last copy**, which the Hub sends about every 15 minutes while
@@ -102,3 +103,66 @@ Ask it to call `get_status`: `read_only_copy_taken` should be recent.
 - **Each request checks for a newer copy**, so a long conversation sees new data.
 - **Updating:** after changing the code, rebuild with `scripts/build-linux-mcp.sh` and copy
   the program again. The Hub and the server program should come from the same version.
+
+# A mailbox for syncing
+
+The phone normally syncs straight with the Mac, so both have to be awake and connected.
+With a mailbox on the same kind of always-on machine, each leaves its newest message
+for the other:
+
+```
+iPhone ──straight to the Mac when it answers──> Alignment Hub (Mac)
+   └────────> mailbox: one message each way <────────┘
+```
+
+- **The server can't read it.** Messages are encrypted with keys made from the pairing
+  key, which never leaves the phone and the Mac. The server sees only sizes and times.
+- **The Mac checks it after each collection**, about every 15 minutes while it's awake.
+- **The phone uses it only when the Mac doesn't answer.** The widget reads the Mac's
+  message itself, about every 30 minutes if iOS allows.
+- **It holds two files and does nothing else.** It needs only Python 3. App use still
+  comes from the Mac alone, so it stops at the Mac's last collection.
+
+## Set it up
+
+Copy the program over and run it as a service:
+
+```bash
+scp scripts/alignment-mailbox.py you@server:.local/bin/
+ssh you@server
+mkdir -p ~/.config/systemd/user
+cat > ~/.config/systemd/user/alignment-mailbox.service <<'EOF'
+[Unit]
+Description=Mailbox for Alignment
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/alignment-mailbox.py
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+EOF
+systemctl --user enable --now alignment-mailbox
+sudo loginctl enable-linger "$USER"      # keeps it running while you're signed out
+```
+
+It listens only on the server itself. Let your Tailscale devices reach it over HTTPS,
+which needs [HTTPS certificates](https://tailscale.com/kb/1153/enabling-https) turned on.
+Use `serve`, not `funnel`, which would put it on the internet:
+
+```bash
+sudo tailscale serve --bg --https=8443 http://127.0.0.1:43188
+```
+
+Then on the Mac, with your `ALIGNMENT_ID` followed by `.hub`:
+
+```bash
+defaults write com.yourname.alignment.hub mailbox_url "https://server.your-tailnet.ts.net:8443"
+```
+
+Quit and reopen Alignment Hub. Settings > Assistant now has a **Mailbox** row. Sync the
+phone once while it can reach the Mac, which tells it where the mailbox is. After that
+the phone only needs Tailscale on.
+
+To stop, `defaults delete com.yourname.alignment.hub mailbox_url`, reopen the Hub, and
+sync the phone with the Mac once more.

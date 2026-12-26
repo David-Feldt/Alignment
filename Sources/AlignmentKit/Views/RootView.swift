@@ -75,11 +75,15 @@ public struct RootView: View {
         }
         .tint(AlignmentTheme.textPrimary)
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
+            guard phase == .active else {
+                if phase == .inactive { Task { await state.publishWidget() } }
+                return
+            }
             state.refreshPlanDateIfPast()
             Task {
                 await state.reloadScreenTime()
                 await state.syncHub()
+                await state.publishWidget()
             }
         }
         .onChange(of: selection) { _, tab in

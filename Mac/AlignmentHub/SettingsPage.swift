@@ -209,6 +209,19 @@ struct SettingsPage: View {
                         copied = "claude"
                     }
                 )
+                if let host = model.mailboxHost {
+                    Rule()
+                    ConnectionRow(
+                        icon: "tray.2", title: "Mailbox",
+                        subtitle: model.mailboxProblem
+                            ?? model.lastMailbox.map { "Encrypted messages for the iPhone, left on \(host) \(ago($0))" }
+                            ?? "Leaves encrypted messages for the iPhone on \(host) after each collection",
+                        isConnected: model.mailboxProblem == nil && model.lastMailbox != nil,
+                        actionTitle: model.isCollecting ? "Syncing…" : "Sync now",
+                        action: { Task { await model.collect() } }
+                    )
+                    .disabled(model.isCollecting)
+                }
                 if let destination = model.serverCopyDestination {
                     Rule()
                     ConnectionRow(

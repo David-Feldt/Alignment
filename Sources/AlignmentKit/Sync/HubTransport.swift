@@ -3,13 +3,14 @@ import Foundation
 import Network
 
 public enum HubError: LocalizedError {
-    case badKey, badAddress, unreachable, tooLarge, closed
+    case badKey, badAddress, unreachable, tooLarge, closed, mailbox
 
     public var errorDescription: String? {
         switch self {
         case .badKey: return "That isn't a pairing key. Copy it again from Alignment Hub on your Mac."
         case .badAddress: return "Enter a hostname or IPv4 address without a URL, port, or spaces."
         case .unreachable: return "Couldn't reach your Mac. Check that Alignment Hub is running, the Mac is awake, and the pairing key matches. For a saved Mac address, connect Tailscale on both devices; otherwise use the same Wi-Fi."
+        case .mailbox: return "Couldn't reach your Mac, or the mailbox it uses when it's away. Check that Tailscale is on."
         case .tooLarge, .closed: return "The connection to your Mac was interrupted."
         }
     }
@@ -58,6 +59,12 @@ public enum HubTransport {
             : .hostPort(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: syncPort)!)
     }
 
+    /// Everywhere the Mac might be: the saved address, and on this Wi-Fi.
+    public static func endpoints(host: String) throws -> [NWEndpoint] {
+        let saved = try endpoint(host: host), nearby = try endpoint(host: "")
+        return saved == nearby ? [nearby] : [saved, nearby]
+    }
+
     public static let serviceType = "_alignment-hub._tcp"
     public static let serviceName = "Alignment Hub"
     static let maxBytes = 32 * 1024 * 1024
@@ -87,7 +94,16 @@ public enum HubTransport {
         to endpoint: NWEndpoint = .service(name: serviceName, type: serviceType, domain: "local.", interface: nil),
         timeout: TimeInterval = 15
     ) async throws -> HubReply {
-        let connection = NWConnection(to: endpoint, using: parameters(key: key))
+        try await send(upload, key: key, to: [endpoint], connectTimeout: timeout, timeout: timeout)
+    }
+
+    /// Tries every endpoint at once and uses the first to finish the handshake,
+    /// which only the paired Mac can.
+    public static func send(
+        _ upload: HubUpload, key: HubKey, to endpoints: [NWEndpoint],
+        connectTimeout: TimeInterval = 5, timeout: TimeInterval = 15
+    ) async throws -> HubReply {
+        let connection = try await connect(to: endpoints, key: key, timeout: connectTimeout)
         // Cancelling makes whichever step is waiting fail.
         let deadline = DispatchWorkItem { connection.cancel() }
         queue.asyncAfter(deadline: .now() + timeout, execute: deadline)
@@ -95,9 +111,52 @@ public enum HubTransport {
             deadline.cancel()
             connection.cancel()
         }
-        try await start(connection)
         try await write(HubCoding.encode(upload), to: connection)
         return try HubCoding.decode(HubReply.self, from: await read(from: connection))
+    }
+
+    /// Only touched on `queue`.
+    private final class Race: @unchecked Sendable {
+        var continuation: CheckedContinuation<NWConnection, Error>?
+        var remaining: Int
+        init(_ continuation: CheckedContinuation<NWConnection, Error>, remaining: Int) {
+            self.continuation = continuation
+            self.remaining = remaining
+        }
+    }
+
+    private static func connect(to endpoints: [NWEndpoint], key: HubKey, timeout: TimeInterval) async throws -> NWConnection {
+        guard !endpoints.isEmpty else { throw HubError.unreachable }
+        let connections = endpoints.map { NWConnection(to: $0, using: parameters(key: key)) }
+        return try await withCheckedThrowingContinuation { continuation in
+            let race = Race(continuation, remaining: connections.count)
+            for connection in connections {
+                connection.stateUpdateHandler = { state in
+                    switch state {
+                    case .ready:
+                        connection.stateUpdateHandler = nil
+                        guard let winner = race.continuation else { return connection.cancel() }
+                        race.continuation = nil
+                        for other in connections where other !== connection { other.cancel() }
+                        winner.resume(returning: connection)
+                    case .failed, .cancelled:
+                        connection.stateUpdateHandler = nil
+                        connection.cancel()
+                        race.remaining -= 1
+                        guard race.remaining == 0 else { return }
+                        race.continuation?.resume(throwing: HubError.unreachable)
+                        race.continuation = nil
+                    default:
+                        break  // `.waiting` may still recover before the deadline
+                    }
+                }
+                connection.start(queue: queue)
+            }
+            queue.asyncAfter(deadline: .now() + timeout) {
+                guard race.continuation != nil else { return }
+                connections.forEach { $0.cancel() }
+            }
+        }
     }
 
     /// Answers one request on an accepted connection.

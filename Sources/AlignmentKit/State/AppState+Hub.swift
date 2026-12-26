@@ -28,6 +28,7 @@ extension AppState {
         }
         // It may be a different Mac, which needs the long first sync.
         storage.hubHasHealthHistory = false
+        storage.forgetHubMailbox()
         loadHubState()
         await syncHub(showingErrors: true)
     }
@@ -39,6 +40,8 @@ extension AppState {
         storage.lastHubSync = nil
         storage.hubDays = [:]
         storage.hubHost = ""
+        storage.forgetHubMailbox()
+        WidgetMailbox.save(nil)
         hubError = nil
         loadHubState()
     }

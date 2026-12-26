@@ -43,6 +43,8 @@ final class HubModel {
     private(set) var syncProblem: String?
     private(set) var lastServerCopy: Date?
     private(set) var serverCopyProblem: String?
+    private(set) var lastMailbox: Date?
+    private(set) var mailboxProblem: String?
     private(set) var isCollecting = false
     private(set) var opensAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -138,6 +140,13 @@ final class HubModel {
         try? await PrivatePress.sync(into: store, purpose: purposeSnapshot)
         // Last, so the copy has everything above. Saved as `snapshotProblem`.
         let overrides = appPurposeOverrides
+        if let key = try? SyncServer.key() {
+            // Before the copy, so that has what the phone left here too.
+            let purposes = purposeSnapshot
+            let tookUpload = await Task.detached { await Mailbox.sync(store, key: key, purpose: purposes) }.value
+            // New goals or tags change which events count toward what.
+            if tookUpload { try? await calendar?.collect() }
+        }
         await Task.detached { await ServerCopy.send(store, purposeOverrides: overrides) }.value
         refresh()
     }
@@ -165,6 +174,8 @@ final class HubModel {
         lastPress = store.date(.lastPress)
         lastServerCopy = store.date(.lastSnapshot)
         serverCopyProblem = serverCopyDestination == nil ? nil : store.value(.snapshotProblem)
+        lastMailbox = store.date(.lastMailbox)
+        mailboxProblem = mailboxHost == nil ? nil : store.value(.mailboxProblem)
         pressProblem = isPressConnected ? store.value(.pressProblem) : nil
         historySince = store.firstSession()
 
@@ -182,6 +193,7 @@ final class HubModel {
         loadWeek()
     }
 
+    var mailboxHost: String? { Self.isDemo ? nil : Mailbox.address?.host }
     var serverCopyDestination: String? { Self.isDemo ? nil : ServerCopy.destination }
 
     // MARK: - Time

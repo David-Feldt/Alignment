@@ -166,6 +166,34 @@ public final class StorageService: @unchecked Sendable {
         set { defaults.set(newValue, forKey: "hub_has_health_history") }
     }
 
+    /// Where the Mac said to leave messages when it can't be reached.
+    var hubMailbox: String? {
+        get { defaults.string(forKey: "hub_mailbox") }
+        set { defaults.set(newValue, forKey: "hub_mailbox") }
+    }
+
+    var hubMailed: HubMailed? {
+        get { defaults.data(forKey: "hub_mailed").flatMap { try? JSONDecoder().decode(HubMailed.self, from: $0) } }
+        set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "hub_mailed") }
+    }
+
+    /// The last upload's number, and the newest reply's.
+    var hubUploadSequence: Int {
+        get { defaults.integer(forKey: "hub_upload_sequence") }
+        set { defaults.set(newValue, forKey: "hub_upload_sequence") }
+    }
+    var hubReplySequence: Int {
+        get { defaults.integer(forKey: "hub_reply_sequence") }
+        set { defaults.set(newValue, forKey: "hub_reply_sequence") }
+    }
+
+    /// For pairing with another Mac, or none.
+    func forgetHubMailbox() {
+        hubMailbox = nil
+        hubMailed = nil
+        hubReplySequence = 0
+    }
+
     /// Set once the first-run flow is finished or skipped. Anyone who already
     /// has a goals file predates onboarding, so they count as done too.
     public var hasCompletedOnboarding: Bool {

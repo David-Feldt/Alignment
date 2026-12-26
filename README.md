@@ -54,6 +54,8 @@ All screenshots show sample data.
 - **Hour by hour.** Sleep, calendar, Mac and iPhone side by side on one timeline for any day.
 - **Goals that count themselves.** "Exercise 4x a week" ticks off when a Gym block on your
   calendar is over.
+- **A Home Screen widget** for the iPhone, medium or large: sleep, calendar, Mac and iPhone for
+  today, with your goals. Mac and iPhone app use is as of the last sync with the Hub.
 - **Sleep** from Apple Health, or from Fitbit through the Google Health API.
 - **15 MCP tools.** 12 read days, ranges, top apps, timelines, sleep, goals and categories.
   The other 3 let an assistant add, change or delete goals, and propose calendar blocks that
@@ -83,6 +85,7 @@ on the phone. It only leaves your devices in these cases, each of which you set 
 | You connect an assistant over MCP | The results of the tools it calls, to that assistant's provider |
 | You connect Fitbit | Read-only requests to Google for your sleep, heart rate and activity |
 | You turn on a server copy | The whole database, read-only, over SSH to the server you name |
+| You turn on a mailbox | The phone's and Mac's sync messages, encrypted so the server you name can't read them |
 | You connect Private Press | Daily sleep and screen time totals, app names and goals, to the server in the code you paste |
 
 Phone and Mac talk over TLS, with the pairing key as a pre-shared key. Event notes,
@@ -163,6 +166,8 @@ then switch to sample data without telling you.
   `scripts/test-fitbit.py` tests the client by itself.
 - **A read-only copy on a server**, so assistants keep working while the Mac is off.
   See [SERVER.md](SERVER.md).
+- **A mailbox on a server**, so the phone and Mac can sync without being awake together, and the
+  widget updates by itself. See [SERVER.md](SERVER.md#a-mailbox-for-syncing).
 - **Private Press** is a separate project that makes a personal morning newspaper. Nothing
   is sent unless you paste a connection code.
 
@@ -181,7 +186,7 @@ Mac/HubCore/            Database, reports and MCP tools, which also build on Lin
 Mac/HubKit/             Collectors, sync server, Fitbit and the server copy
 Mac/AlignmentHub/       The Mac app
 Mac/AlignmentMCP/       The stdio MCP server, bundled inside the Mac app
-App/                    The iPhone app and its Screen Time extension
+App/                    The iPhone app, its Screen Time extension and its widget
 Tests/                  Unit tests for AlignmentKit and HubKit
 ```
 

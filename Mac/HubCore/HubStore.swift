@@ -16,6 +16,10 @@ public final class HubStore: Sendable {
         case pressSent, lastPress, pressProblem
         /// When a read-only copy was last sent to the MCP server, and what went wrong if it failed.
         case lastSnapshot, snapshotProblem
+        /// The phone's newest upload and this Mac's newest reply, by `HubSequence`.
+        case uploadSequence, replySequence
+        /// When the mailbox was last used, and what went wrong if it failed.
+        case lastMailbox, mailboxProblem
         /// Only in a read-only copy: when it was taken, and what the Mac knew
         /// that a server can't look up for itself.
         case snapshotTaken, appNames, purposeOverrides, timeZone
@@ -118,7 +122,7 @@ public final class HubStore: Sendable {
             try copy.setValue(encoded(purposeOverrides), for: .purposeOverrides)
             try copy.setValue(TimeZone.current.identifier, for: .timeZone)
             // Nothing the server needs, and nothing it should hold.
-            for key in [Key.pressSent, .pressProblem, .lastSnapshot, .snapshotProblem] { try copy.setValue(nil, for: key) }
+            for key in [Key.pressSent, .pressProblem, .lastSnapshot, .snapshotProblem, .lastMailbox, .mailboxProblem] { try copy.setValue(nil, for: key) }
             try copy.db.run("PRAGMA journal_mode = DELETE")
         }
         // A plain rename: an open reader keeps the file it had, as with rsync.
@@ -226,8 +230,42 @@ public final class HubStore: Sendable {
 
     // MARK: - From the phone
 
+    /// For an upload straight from the phone, which is always its newest.
     public func apply(_ upload: HubUpload, now: Date = Date()) throws -> HubReply {
+        try save(upload, onlyIfNewer: false, now: now)
+        return try reply(now: now)
+    }
+
+    /// For one from the mailbox, which a direct sync may have overtaken.
+    /// Returns whether it was used.
+    package func applyIfNewer(_ upload: HubUpload, now: Date = Date()) throws -> Bool {
+        try save(upload, onlyIfNewer: true, now: now)
+    }
+
+    package func reply(now: Date = Date()) throws -> HubReply {
+        // In one transaction, so an upload landing meanwhile can't be
+        // acknowledged by a reply that doesn't include it.
+        var reply = HubReply(proposals: [])
         try db.transaction {
+            reply = HubReply(proposals: try pendingProposals(now: now), changes: pendingChanges)
+            let sequence = HubSequence.next(after: value(.replySequence).flatMap(Int.init) ?? 0, now: now)
+            try setValue(String(sequence), for: .replySequence)
+            reply.sequence = sequence
+            reply.acknowledged = value(.uploadSequence).flatMap(Int.init)
+            reply.sentAt = now
+        }
+        return reply
+    }
+
+    @discardableResult
+    private func save(_ upload: HubUpload, onlyIfNewer: Bool, now: Date) throws -> Bool {
+        var isUsed = true
+        try db.transaction {
+            if onlyIfNewer, (upload.sequence ?? 0) <= value(.uploadSequence).flatMap(Int.init) ?? 0 {
+                isUsed = false
+                return
+            }
+            if let sequence = upload.sequence { try setValue(String(sequence), for: .uploadSequence) }
             for id in upload.applied { try db.run("DELETE FROM change WHERE id = ?", [id]) }
             try setValue(encoded(upload.goals), for: .goals)
             try setValue(upload.focus, for: .focus)
@@ -261,7 +299,7 @@ public final class HubStore: Sendable {
             }
             try setValue(String(now.timeIntervalSince1970), for: .lastSync)
         }
-        return HubReply(proposals: try pendingProposals(now: now), changes: pendingChanges)
+        return isUsed
     }
 
     public func saveMacCalendar(_ window: HubCalendarWindow) throws {
