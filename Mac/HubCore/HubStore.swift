@@ -138,14 +138,14 @@ public final class HubStore: Sendable {
     // MARK: - What the phone has, plus edits it hasn't picked up yet
 
     public var goals: [Goal] {
-        pendingChanges.reduce(into: decoded(.goals) ?? [Goal]()) { goals, change in
+        Goal.inOrder(pendingChanges.reduce(into: decoded(.goals) ?? [Goal]()) { goals, change in
             switch change.action {
             case .saveGoal(let goal):
                 if let index = goals.firstIndex(where: { $0.id == goal.id }) { goals[index] = goal } else { goals.append(goal) }
             case .deleteGoal(let id): goals.removeAll { $0.id == id }
             default: break
             }
-        }
+        })
     }
 
     public var focus: String {

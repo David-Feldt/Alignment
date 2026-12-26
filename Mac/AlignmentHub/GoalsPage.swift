@@ -38,7 +38,7 @@ struct GoalsPage: View {
         AlignmentCard(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    SectionLabel("Goals, last 7 days")
+                    SectionLabel("Goals")
                     Spacer()
                     Button("New goal") { editing = Goal(title: "", goalType: .habit) }
                 }
@@ -50,42 +50,28 @@ struct GoalsPage: View {
                 }
                 ForEach(Array(model.goals.enumerated()), id: \.element.id) { index, goal in
                     if index > 0 { Rule() }
-                    Button { editing = goal } label: {
-                        HStack(spacing: 16) {
-                            GoalRow(goal: goal)
-                            Progress(goal: goal, progress: model.progress[goal.id])
+                    HStack(spacing: 0) {
+                        // Beside the button, which would swallow the drag.
+                        if model.goals.count > 1 {
+                            GoalDragHandle()
+                                .draggable(goal.id) { GoalRow(goal: goal).padding(.horizontal, 12) }
+                                .help("Drag to reorder")
                         }
-                        .padding(.horizontal, 8)
-                        .background(editing?.id == goal.id ? AlignmentTheme.surfaceLight : .clear)
-                        .contentShape(Rectangle())
+                        Button { editing = goal } label: {
+                            GoalRow(goal: goal)
+                                .padding(.horizontal, 8)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-}
-
-/// One mark per session the goal asks for, filled as they're done.
-private struct Progress: View {
-    let goal: Goal
-    let progress: Report.GoalProgress?
-
-    var body: some View {
-        let done = progress?.sessions ?? 0, target = goal.timesPerWeek
-        let color = GoalCategory.named(goal.category).color
-        VStack(alignment: .trailing, spacing: 5) {
-            Text("\(done) of \(target)").font(.alignmentTitle).foregroundStyle(AlignmentTheme.textPrimary)
-            if target <= 14 {
-                HStack(spacing: 3) {
-                    ForEach(0..<target, id: \.self) { index in
-                        Rectangle().fill(index < done ? color : AlignmentTheme.border).frame(width: 9, height: 4)
+                    .background(editing?.id == goal.id ? AlignmentTheme.surfaceLight : .clear)
+                    .goalDropTarget(at: index, in: model.goals, move: model.moveGoal)
+                    .contextMenu {
+                        GoalMoveButtons(goal: goal, index: index, count: model.goals.count, move: model.moveGoal)
                     }
                 }
             }
         }
-        .accessibilityElement()
-        .accessibilityLabel("\(done) of \(target) in the last 7 days")
     }
 }
 

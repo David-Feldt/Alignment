@@ -30,7 +30,6 @@ final class HubModel {
 
     // Goals
     private(set) var goals: [Goal] = []
-    private(set) var progress: [String: Report.GoalProgress] = [:]
     private(set) var proposals: [HubProposal] = []
 
     // Devices
@@ -174,18 +173,12 @@ final class HubModel {
         today = days.last
         loadPicked()
 
-        goals = store.goals.sorted { $0.createdAt == $1.createdAt ? $0.id < $1.id : $0.createdAt < $1.createdAt }
+        goals = store.goals
         proposals = (try? store.pendingProposals()) ?? []
         phone = store.phone
         waitingChanges = store.pendingChanges.count
         canEditCalendar = calendar?.canEdit ?? false
         macCalendars = canEditCalendar ? calendar?.service.getCalendars() ?? [] : []
-        let sevenDays = DateInterval(
-            start: Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: now)) ?? now, end: now
-        )
-        progress = Dictionary(
-            ((try? report.goals(in: sevenDays, now: now)) ?? []).map { ($0.goal.id, $0) }, uniquingKeysWith: { $1 }
-        )
         loadWeek()
     }
 
@@ -302,8 +295,16 @@ final class HubModel {
     // MARK: - Goals, and everything else the phone keeps
 
     func saveGoal(_ goal: Goal) {
+        var goal = goal
+        // It may have been moved in the list while its form was open.
+        if let current = goals.first(where: { $0.id == goal.id }) { goal.position = current.position }
         change(.saveGoal(goal))
         refreshCalendar()
+    }
+
+    func moveGoal(_ id: String, to index: Int) {
+        for goal in Goal.moving(id, to: index, in: goals) { change(.saveGoal(goal)) }
+        refresh()
     }
 
     func deleteGoal(_ id: String) {

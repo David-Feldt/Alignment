@@ -49,14 +49,8 @@ public final class StorageService: @unchecked Sendable {
 
     // MARK: - Goals
 
-    /// Oldest first, breaking ties on id. The backing store is a dictionary, so
-    /// without a tiebreak two goals created in the same moment — every seeded
-    /// goal, for one — would come back in a different order each launch.
-    public func getGoals() -> [Goal] {
-        goals.values.sorted {
-            $0.createdAt == $1.createdAt ? $0.id < $1.id : $0.createdAt < $1.createdAt
-        }
-    }
+    /// In the user's order.
+    public func getGoals() -> [Goal] { Goal.inOrder(goals.values) }
 
     public func saveGoal(_ goal: Goal) {
         goals[goal.id] = goal

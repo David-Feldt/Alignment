@@ -37,11 +37,11 @@ All screenshots show sample data.
 <table>
   <tr>
     <td width="50%"><img src="docs/mac-calendar.png" alt="The Calendar page: a week of events, with goal blocks coloured by goal"></td>
-    <td width="50%"><img src="docs/mac-goals.png" alt="The Goals page: progress over the last 7 days, and the goal editor"></td>
+    <td width="50%"><img src="docs/mac-goals.png" alt="The Goals page: your goals in order, and the goal editor"></td>
   </tr>
   <tr>
     <td align="center"><b>Calendar.</b> Blocks for a goal count toward it.</td>
-    <td align="center"><b>Goals.</b> Progress over the last 7 days.</td>
+    <td align="center"><b>Goals.</b> Drag them into the order you want.</td>
   </tr>
 </table>
 

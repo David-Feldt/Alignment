@@ -308,6 +308,20 @@ final class HubKitTests: XCTestCase {
         XCTAssertEqual(store.userTags, ["crossfit": "g", "lunch": nil])
         XCTAssertEqual(store.phone?.calendars.first?.isEnabled, false)
 
+        // An order set on the Mac holds there, on the phone and after it confirms.
+        phone.saveGoal(Goal(id: "h", title: "Later", goalType: .habit))
+        XCTAssertFalse(try sync())
+        XCTAssertEqual(store.goals.map(\.id), ["g", "h"])
+        for goal in Goal.moving("h", to: 0, in: store.goals) { try store.record(.saveGoal(goal)) }
+        XCTAssertEqual(store.goals.map(\.id), ["h", "g"])
+        XCTAssertTrue(try sync())
+        XCTAssertEqual(phone.getGoals().map(\.id), ["h", "g"])
+        XCTAssertFalse(try sync())
+        XCTAssertEqual(store.pendingChanges, [])
+        XCTAssertEqual(store.goals.map(\.id), ["h", "g"])
+        phone.deleteGoal(id: "h")
+        XCTAssertFalse(try sync())
+
         try store.record(.deleteGoal(id: "g"))
         XCTAssertEqual(store.goals, [])
         XCTAssertTrue(try sync())

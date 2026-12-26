@@ -466,6 +466,11 @@ public final class AppState {
         scheduleTagging(around: Date())
     }
 
+    public func moveGoal(_ id: String, to index: Int) {
+        Goal.moving(id, to: index, in: goals).forEach(storage.saveGoal)
+        goals = storage.getGoals()
+    }
+
     public func deleteGoal(id: String) {
         storage.deleteGoal(id: id)
         goals = storage.getGoals()

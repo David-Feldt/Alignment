@@ -199,6 +199,50 @@ final class StorageServiceTests: XCTestCase {
         XCTAssertEqual(storage.getGoals().map(\.id), ["z", "a"])
     }
 
+    /// Every move, with goals made in the same second and in different ones,
+    /// lands where it was asked to and survives a reload.
+    func testMovedGoalsKeepTheirPlace() {
+        let base = DateKey.date(from: "2026-01-01")!
+        for spacing in [0, 0.3, 60] {
+            for from in 0..<4 {
+                for to in 0..<4 {
+                    let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID().uuidString)
+                    func open() -> StorageService {
+                        let storage = StorageService(defaults: UserDefaults(suiteName: UUID().uuidString)!, directory: directory)
+                        storage.initialize()
+                        return storage
+                    }
+                    let storage = open()
+                    for (index, id) in ["a", "b", "c", "d"].enumerated() {
+                        storage.saveGoal(Goal(id: id, title: id, goalType: .habit, createdAt: base.addingTimeInterval(Double(index) * spacing)))
+                    }
+                    var expected = storage.getGoals().map(\.id)
+                    let id = expected.remove(at: from)
+                    expected.insert(id, at: to)
+                    Goal.moving(id, to: to, in: storage.getGoals()).forEach(storage.saveGoal)
+                    XCTAssertEqual(storage.getGoals().map(\.id), expected, "\(spacing)s apart, \(from) to \(to)")
+                    storage.flush()
+                    XCTAssertEqual(open().getGoals().map(\.id), expected, "reloaded")
+                }
+            }
+        }
+    }
+
+    func testRepeatedMovesStayInOrderAndNewGoalsGoLast() {
+        let base = DateKey.date(from: "2026-01-01")!
+        var goals = (0..<4).map { Goal(id: "\($0)", title: "", goalType: .habit, createdAt: base.addingTimeInterval(Double($0) * 60)) }
+        XCTAssertEqual(Goal.moving("3", to: 1, in: goals).map(\.id), ["3"], "only the moved goal changes")
+        for _ in 0..<200 {
+            var expected = goals.map(\.id)
+            expected.insert(expected.remove(at: 3), at: 1)
+            for goal in Goal.moving(goals[3].id, to: 1, in: goals) { goals[goals.firstIndex { $0.id == goal.id }!] = goal }
+            goals = Goal.inOrder(goals)
+            XCTAssertEqual(goals.map(\.id), expected)
+        }
+        goals.append(Goal(id: "new", title: "", goalType: .habit))
+        XCTAssertEqual(Goal.inOrder(goals).last?.id, "new")
+    }
+
     func testSeedOnlyRunsWhenEmpty() {
         let storage = makeStorage()
         XCTAssertTrue(storage.seedGoalsIfEmpty())

@@ -54,11 +54,17 @@ public struct GoalsScreen: View {
 
                                 ForEach(Array(state.goals.enumerated()), id: \.element.id) { index, goal in
                                     if index > 0 { Rule() }
-                                    GoalRow(goal: goal)
+                                    HStack(spacing: 4) {
+                                        GoalRow(goal: goal)
+                                        if state.goals.count > 1 { GoalDragHandle() }
+                                    }
                                         .contentShape(Rectangle())
                                         .onTapGesture { editingGoal = goal }
+                                        .draggable(goal.id) { GoalRow(goal: goal).padding(.horizontal, 12) }
+                                        .goalDropTarget(at: index, in: state.goals, move: state.moveGoal)
                                         .contextMenu {
                                             Button("Edit") { editingGoal = goal }
+                                            GoalMoveButtons(goal: goal, index: index, count: state.goals.count, move: state.moveGoal)
                                             Button("Delete", role: .destructive) {
                                                 state.deleteGoal(id: goal.id)
                                             }

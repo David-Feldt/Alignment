@@ -114,6 +114,9 @@ public struct Goal: Codable, Identifiable, Hashable, Sendable {
     public var preferredTimes: [GoalTimeOfDay]
     /// Must match a `GoalCategory.key` or the goal renders under no section.
     public var category: String?
+    /// Where the user moved it in the list, on the same scale as `createdAt`.
+    /// Nil until it's moved. See `Goal.moving`.
+    public var position: Double?
 
     public init(
         id: String = UUID().uuidString,
@@ -126,8 +129,10 @@ public struct Goal: Codable, Identifiable, Hashable, Sendable {
         timeCommitmentMinutes: Int? = nil,
         createdAt: Date = Date(),
         preferredTimes: [GoalTimeOfDay] = [],
-        category: String? = nil
+        category: String? = nil,
+        position: Double? = nil
     ) {
+        self.position = position
         self.id = id
         self.title = title
         self.description = description
@@ -202,7 +207,7 @@ public struct Goal: Codable, Identifiable, Hashable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case id, title, description, goalType, kind, timesPerPeriod, period, days
         case timeCommitmentMinutes, targetValue, unit, createdAt
-        case metricKey, preferredTimes, category, frequency, measure
+        case metricKey, preferredTimes, category, position, frequency, measure
     }
 
     /// Written by hand because `CodingKeys` carries legacy keys that no
@@ -220,6 +225,7 @@ public struct Goal: Codable, Identifiable, Hashable, Sendable {
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(preferredTimes, forKey: .preferredTimes)
         try container.encodeIfPresent(category, forKey: .category)
+        try container.encodeIfPresent(position, forKey: .position)
     }
 
     public init(from decoder: Decoder) throws {
@@ -234,6 +240,7 @@ public struct Goal: Codable, Identifiable, Hashable, Sendable {
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         preferredTimes = try container.decodeIfPresent([GoalTimeOfDay].self, forKey: .preferredTimes) ?? []
         category = try container.decodeIfPresent(String.self, forKey: .category)
+        position = try container.decodeIfPresent(Double.self, forKey: .position)
 
         // Goals saved while there were two kinds carry `kind` ("behaviour"
         // was a tallied number) or, earlier, `measure` ("amount" was the same).
@@ -294,4 +301,50 @@ public extension Goal {
     /// Every category key, in display order. `GoalCategory` in AlignmentKit
     /// gives each its label and colour.
     package static let categories = ["life", "social", "activity", "relax", "entertainment", "creative", "learning", "productive", "other"]
+}
+
+// MARK: - Order
+
+public extension Goal {
+    /// Whole seconds, because the phone's goals file drops the fraction and
+    /// the order mustn't change when it's read back.
+    private var sortKey: Double { position ?? createdAt.timeIntervalSinceReferenceDate.rounded(.down) }
+
+    /// The user's order: oldest first until they move something. Ties break
+    /// on id so the order is the same every launch.
+    static func inOrder(_ goals: some Sequence<Goal>) -> [Goal] {
+        goals.sorted { $0.sortKey == $1.sortKey ? $0.id < $1.id : $0.sortKey < $1.sortKey }
+    }
+
+    /// Moves a goal to `index` in the ordered list, and returns only the goals
+    /// that need saving. That's normally just the one moved, so a move on one
+    /// device doesn't overwrite edits to other goals waiting on the other.
+    static func moving(_ id: String, to index: Int, in goals: [Goal]) -> [Goal] {
+        var list = inOrder(goals)
+        guard let from = list.firstIndex(where: { $0.id == id }) else { return [] }
+        let to = min(max(index, 0), list.count - 1)
+        guard to != from else { return [] }
+        list.insert(list.remove(at: from), at: to)
+
+        let step = 0.001
+        let before = to > 0 ? list[to - 1].sortKey : nil
+        let after = to < list.count - 1 ? list[to + 1].sortKey : nil
+        switch (before, after) {
+        case (let before?, let after?):
+            let middle = before + (after - before) / 2
+            list[to].position = middle > before && middle < after ? middle : before + step
+        case (let before?, nil): list[to].position = before + step
+        case (nil, let after?): list[to].position = after - 1
+        case (nil, nil): return []
+        }
+        // Goals made in the same second leave no gap, so nudge along any the
+        // moved one now touches.
+        var changed = [list[to]]
+        for next in list.indices.dropFirst(to + 1) {
+            guard list[next].sortKey <= list[next - 1].sortKey else { break }
+            list[next].position = list[next - 1].sortKey + step
+            changed.append(list[next])
+        }
+        return changed
+    }
 }
