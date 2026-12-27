@@ -71,10 +71,14 @@ public struct DayWidgetView: View {
                     Text(day.start.addingTimeInterval(day.duration * Double(index) / 4).formatted(.dateTime.hour()))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text(freshness(snapshot))
-                    .minimumScaleFactor(0.7)
-                    .frame(width: totalWidth, alignment: .trailing)
-                    .accessibilityLabel("Mac and iPhone as of \(freshness(snapshot))")
+                // The symbol tells the last sync apart from the hours beside it.
+                HStack(spacing: 2) {
+                    Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 8))
+                    Text(freshness(snapshot)).minimumScaleFactor(0.7)
+                }
+                .frame(width: totalWidth, alignment: .trailing)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Mac and iPhone as of \(freshness(snapshot))")
             }
             .font(.system(size: 9))
             .foregroundStyle(AlignmentTheme.textMuted)
