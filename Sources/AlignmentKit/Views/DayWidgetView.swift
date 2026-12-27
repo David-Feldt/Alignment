@@ -25,7 +25,7 @@ public struct DayWidgetView: View {
     }
 
     private static let nameWidth: CGFloat = 52
-    private static let totalWidth: CGFloat = 48
+    private var totalWidth: CGFloat { isLarge ? 76 : 66 }
 
     private var isFullColor: Bool { renderingMode == .fullColor }
     private var day: DateInterval { DateKey.dayInterval(for: now) }
@@ -73,7 +73,7 @@ public struct DayWidgetView: View {
                 }
                 Text(freshness(snapshot))
                     .minimumScaleFactor(0.7)
-                    .frame(width: Self.totalWidth, alignment: .trailing)
+                    .frame(width: totalWidth, alignment: .trailing)
                     .accessibilityLabel("Mac and iPhone as of \(freshness(snapshot))")
             }
             .font(.system(size: 9))
@@ -85,7 +85,6 @@ public struct DayWidgetView: View {
 
     private func deviceLane(_ name: String, onMac: Bool, _ snapshot: WidgetSnapshot) -> some View {
         let sessions = snapshot.sessions(onMac: onMac, on: now)
-        let synced = syncedToday(snapshot)
         return lane(
             name,
             bars: sessions.map {
@@ -94,14 +93,13 @@ public struct DayWidgetView: View {
                     opacity: isFullColor ? 1 : Self.opacity($0.purpose)
                 )
             },
-            total: sessions.isEmpty ? nil : WidgetSnapshot.total(sessions.map(\.interval), within: day),
-            unknown: DateInterval(start: min(synced ?? day.start, now), end: now)
+            total: sessions.isEmpty ? nil : WidgetSnapshot.total(sessions.map(\.interval), within: day)
         )
     }
 
-    /// `unknown` is time that has passed but not been heard about, which is
-    /// left out of the track so it doesn't look like time with nothing in it.
-    private func lane(_ name: String, bars: [Bar], total: TimeInterval?, unknown: DateInterval? = nil) -> some View {
+    /// The track always runs the whole day. How far the Mac and iPhone have
+    /// been heard about is the time in the header.
+    private func lane(_ name: String, bars: [Bar], total: TimeInterval?) -> some View {
         let amount = total.map { Goal.duration(Int(($0 / 60).rounded())) } ?? "—"
         return HStack(spacing: 0) {
             Text(name).font(.system(size: 11))
@@ -116,9 +114,7 @@ public struct DayWidgetView: View {
                     )
                 }
                 let track = isFullColor ? Color(hex: 0xEFEFEF) : Color.primary.opacity(0.15)
-                var known = Path(CGRect(origin: .zero, size: size))
-                if let gap = unknown.flatMap(rect) { known = known.subtracting(Path(gap)) }
-                context.fill(known, with: .color(track))
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(track))
                 for bar in bars {
                     guard let rect = rect(bar.interval) else { continue }
                     context.fill(Path(rect), with: .color(bar.color.opacity(bar.opacity)))
@@ -126,10 +122,10 @@ public struct DayWidgetView: View {
                 let x = now.timeIntervalSince(day.start) / day.duration * size.width
                 context.fill(Path(CGRect(x: x, y: 0, width: 1, height: size.height)), with: .color(AlignmentTheme.textPrimary))
             }
-            Text(amount).font(.system(size: 11).monospacedDigit())
+            Text(amount).font(.system(size: isLarge ? 16 : 14, weight: .semibold).monospacedDigit())
                 .foregroundStyle(AlignmentTheme.textPrimary)
                 .minimumScaleFactor(0.8)
-                .frame(width: Self.totalWidth, alignment: .trailing)
+                .frame(width: totalWidth, alignment: .trailing)
         }
         .frame(maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
